@@ -177,6 +177,8 @@ form.contact textarea{min-height:130px;resize:vertical}
 .grid2{display:grid;gap:14px}
 @media(min-width:640px){.grid2{grid-template-columns:1fr 1fr}}
 .copied{color:var(--good);font-weight:800;min-height:1.4em;margin:0}
+.form-actions{display:flex;flex-wrap:wrap;gap:10px}
+.form-actions .btn{flex:1 1 200px}
 .alert{background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--warn);
   border-radius:12px;padding:18px 20px;margin-top:18px}
 .alert b{color:var(--warn)}
@@ -463,8 +465,9 @@ dialog .close{position:absolute;top:10px;right:10px;width:44px;height:44px;borde
 
   <section id="visita">
     <h2>Pedir visita o más información</h2>
-    <p class="sub">El contacto es a través del anuncio donde viste el local o de la inmobiliaria que te lo enseñó.
-      Rellena esto y copia el mensaje listo para pegar allí: así llega con todo lo que hace falta para responderte bien.</p>
+    <p class="sub">Rellena esto y pulsa «Enviar por correo»: se abrirá tu aplicación de correo con el mensaje
+      ya escrito y dirigido a la propiedad, y solo tendrás que darle a enviar. Si lo prefieres, copia el mensaje
+      y pégalo en el anuncio donde viste el local o mándalo a la inmobiliaria.</p>
     <div class="cols">
       <form class="contact card" id="contact-form">
         <div class="grid2">
@@ -489,14 +492,17 @@ dialog .close{position:absolute;top:10px;right:10px;width:44px;height:44px;borde
         <label>Mensaje
           <textarea id="f-mensaje" readonly></textarea>
         </label>
-        <button class="btn btn-primary" type="button" id="copy-btn">Copiar mensaje</button>
+        <div class="form-actions">
+          <button class="btn btn-primary" type="button" id="send-btn">Enviar por correo</button>
+          <button class="btn btn-outline" type="button" id="copy-btn">Copiar mensaje</button>
+        </div>
         <p class="copied" id="copied" role="status" aria-live="polite"></p>
       </form>
       <div>
         <div class="card">
           <h3>Cómo se hace</h3>
           <ul class="feats">
-            <li><span class="dot">1</span><div>Escribes por el anuncio o la inmobiliaria, con tu nombre y el uso previsto.</div></li>
+            <li><span class="dot">1</span><div>Envías el formulario por correo —o escribes por el anuncio o la inmobiliaria— con tu nombre y el uso previsto.</div></li>
             <li><span class="dot">2</span><div>Se concierta la visita <strong>con cita previa</strong> y se enseña el local vacío.</div></li>
             <li><span class="dot">3</span><div>Si encaja, se formaliza con la documentación requerida y <strong>ante notario</strong>.</div></li>
           </ul>
@@ -539,8 +545,9 @@ dialog .close{position:absolute;top:10px;right:10px;width:44px;height:44px;borde
     </details>
     <details>
       <summary>¿Cómo pido una visita?</summary>
-      <p>A través del anuncio donde lo viste o de la inmobiliaria, con cita previa. Arriba tienes un mensaje
-        listo para copiar con los datos que ayudan a concertarla.</p>
+      <p>Con el formulario de arriba: al pulsar «Enviar por correo» se abre tu aplicación de correo con el mensaje
+        listo para enviar a la propiedad. También puedes copiarlo y pegarlo en el anuncio donde lo viste o
+        mandarlo a la inmobiliaria. La visita se concierta con cita previa.</p>
     </details>
   </section>
 </div>
@@ -670,9 +677,34 @@ dialog .close{position:absolute;top:10px;right:10px;width:44px;height:44px;borde
     document.getElementById(id).addEventListener("change", mensaje);
   });
   mensaje();
+  document.getElementById("send-btn").addEventListener("click", function(){
+    var status = document.getElementById("copied");
+    if (!document.getElementById("f-nombre").value.trim()) {
+      status.style.color = "var(--warn)";
+      status.textContent = "Pon tu nombre para que podamos responderte bien.";
+      document.getElementById("f-nombre").focus();
+      return;
+    }
+    mensaje();
+    var destino = ["angelalaguia", "outlook.com"].join("@");
+    var asunto = "Interés en el local de Santo Domingo de Guzmán 2 (Villarrobledo)";
+    status.style.color = "";
+    status.textContent = "Se abre tu correo con el mensaje listo: solo falta darle a enviar.";
+    var enlace = document.createElement("a");
+    enlace.href = "mailto:" + destino +
+      "?subject=" + encodeURIComponent(asunto) +
+      "&body=" + encodeURIComponent(document.getElementById("f-mensaje").value);
+    document.body.appendChild(enlace);
+    enlace.click();
+    enlace.remove();
+  });
   document.getElementById("copy-btn").addEventListener("click", function(){
     var ta = document.getElementById("f-mensaje");
-    var done = function(){ document.getElementById("copied").textContent = "Mensaje copiado. Pégalo en el anuncio o mándalo a la inmobiliaria."; };
+    var done = function(){
+      var status = document.getElementById("copied");
+      status.style.color = "";
+      status.textContent = "Mensaje copiado. Pégalo en el anuncio o mándalo a la inmobiliaria.";
+    };
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(ta.value).then(done, function(){ ta.select(); document.execCommand("copy"); done(); });
     } else { ta.select(); document.execCommand("copy"); done(); }
@@ -696,5 +728,5 @@ dialog .close{position:absolute;top:10px;right:10px;width:44px;height:44px;borde
   } catch(e) { showFallback(); }
 })();
 </script>
-</body>
+<script data-goatcounter="https://local-villarrobledo.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script></body>
 </html>
