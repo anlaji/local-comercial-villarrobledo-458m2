@@ -1,0 +1,19 @@
+name: Rename to index
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  rename:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          mv -f local-en-villarrobledo.html index.html
+          grep -q 'local-villarrobledo.goatcounter.com/count' index.html || perl -0pi -e 's{</body>}{<script data-goatcounter="https://local-villarrobledo.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script></body>}i' index.html
+          grep -q '<script data-goatcounter="https://local-villarrobledo.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script></body>' index.html
+          rm .github/workflows/rename.yml
+          git add -A
+          git commit -m "Update index.html and add GoatCounter"
+          git push
